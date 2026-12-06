@@ -4,7 +4,7 @@
 const { createClient } = supabase;
 const CFG = window.ITQAN_CONFIG;
 const SETTINGS = window.ITQAN_SETTINGS || {};
-const sb = createClient(CFG.supabaseUrl, CFG.supabaseAnonKey);
+const sb = createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, { db: { schema: "store" } });
 const app = document.getElementById("app");
 
 // حفظ مصدر الزائر (مثلاً ?src=samam) لتسجيله مع الطلب

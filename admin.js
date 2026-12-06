@@ -2,7 +2,8 @@
 // لوحة تحكم اتقان — للموظفين فقط
 // ============================================================
 const { createClient } = supabase;
-const sb = createClient(window.ITQAN_CONFIG.supabaseUrl, window.ITQAN_CONFIG.supabaseAnonKey);
+const sb = createClient(window.ITQAN_CONFIG.supabaseUrl, window.ITQAN_CONFIG.supabaseAnonKey, { db: { schema: "store" } });
+let tsId = null, tsTok = "";
 
 const app = document.getElementById("app");
 document.body.classList.add("admin-body");
@@ -93,17 +94,23 @@ function renderLogin(errorMsg) {
         <form id="loginForm">
           <div class="field"><label>البريد الإلكتروني</label><input required type="email" name="email"></div>
           <div class="field"><label>كلمة المرور</label><input required type="password" name="password"></div>
+          <div id="capBox" style="margin:12px 0"></div>
           <button class="btn btn-primary" type="submit">دخول</button>
         </form>
       </div>
     </div>`;
+  tsTok = "";
+  (function mount() { if (!window.turnstile) return setTimeout(mount, 300);
+    tsId = window.turnstile.render("#capBox", { sitekey: "0x4AAAAAAFRT2YVtaGHaOlpq", language: "ar", callback: (t) => { tsTok = t; }, "expired-callback": () => { tsTok = ""; } }); })();
   document.getElementById("loginForm").addEventListener("submit", async (e) => {
     e.preventDefault();
+    if (!tsTok) { document.getElementById("loginMsg").innerHTML = `<div class="notice error">أكمل خانة التحقق أولاً.</div>`; return; }
     const fd = new FormData(e.target);
     const btn = e.target.querySelector("button");
     btn.disabled = true; btn.textContent = "جارِ الدخول…";
-    const { data, error } = await sb.auth.signInWithPassword({ email: fd.get("email"), password: fd.get("password") });
+    const { data, error } = await sb.auth.signInWithPassword({ email: fd.get("email"), password: fd.get("password"), options: { captchaToken: tsTok } });
     if (error) {
+      tsTok = ""; try { window.turnstile.reset(tsId); } catch (_) {}
       document.getElementById("loginMsg").innerHTML = `<div class="notice error">بيانات الدخول غير صحيحة.</div>`;
       btn.disabled = false; btn.textContent = "دخول";
       return;

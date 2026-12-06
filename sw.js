@@ -1,6 +1,6 @@
 // Service Worker — يجعل المتجر قابلًا للتثبيت ويسرّع فتحه
 // عند أي تحديث للموقع غيّر رقم الإصدار هنا ليحصل الزوار على النسخة الجديدة
-const VERSION = "itqan-v3";
+const VERSION = "itqan-v4";
 const SHELL = ["/", "/logo.png", "/logo-96.webp", "/icon-192.png"];
 
 self.addEventListener("install", (e) => {
