@@ -2,7 +2,7 @@
 // لوحة تحكم اتقان — للموظفين فقط
 // ============================================================
 const { createClient } = supabase;
-const sb = createClient(window.ITQAN_CONFIG.supabaseUrl, window.ITQAN_CONFIG.supabaseAnonKey, { db: { schema: "store" } });
+const sb = createClient(window.ITQAN_CONFIG.supabaseUrl, window.ITQAN_CONFIG.supabaseAnonKey, { db: { schema: "store" }, auth: { storage: window.itqanSSOStorage(localStorage) } });
 let tsId = null, tsTok = "";
 
 const app = document.getElementById("app");
